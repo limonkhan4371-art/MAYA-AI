@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAYA AI</title>
+<style>
+body {
+  background: #101020;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 30px 15px;
+}
+h1 {
+  color: #e879f9;
+  font-size: 38px;
+}
+p { color: #ddd; }
+button {
+  background: #d946ef;
+  color: white;
+  border: none;
+  padding: 16px 30px;
+  border-radius: 30px;
+  font-size: 18px;
+  margin: 12px;
+}
+#result {
+  margin-top: 25px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+<h1>MAYA AI</h1>
+<p>আমি তোমার ব্যক্তিগত AI সহকারী।</p>
+<button onclick="startListening()">🎤 কথা বলো</button>
+<div id="result">আমি তোমার কথা শোনার অপেক্ষায় আছি।</div>
+<script>
+const result = document.getElementById("result");
+
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "bn-BD";
+  speech.rate = 0.9;
+  speech.pitch = 1.1;
+
+  const voices = speechSynthesis.getVoices();
+  const femaleVoice = voices.find(v =>
+    /female|zira|samantha/i.test(v.name) &&
+    v.lang.startsWith("bn")
+  );
+
+  if (femaleVoice) speech.voice = femaleVoice;
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    result.innerText = "তোমার ব্রাউজারে Voice Recognition সাপোর্ট নেই।";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "bn-BD";
+  recognition.interimResults = false;
+
+  result.innerText = "আমি শুনছি...";
+
+  recognition.onresult = function(event) {
+    const command = event.results[0][0].transcript;
+    result.innerText = "তুমি বলেছ: " + command;
+    speak("তোমার কথা শুনেছি। তুমি বলেছ " + command);
+  };
+
+  recognition.onerror = function() {
+    result.innerText = "আবার চেষ্টা করো।";
+  };
+
+  recognition.start();
+}
+</script>
+</body>
+</html>
